@@ -1,23 +1,39 @@
+require('dotenv').config();
+
 const express = require('express');
 const app = express();
 app.use(express.json()); // Parse JSON bodies
 
+// const path = require('path');
+const PORT = process.env.PORT;
+
+
 let todos = [
-  { id: 1, task: 'Learn Node.js', completed: false },
-  { id: 2, task: 'Build CRUD API', completed: false },
+  { id: 1, task: 'Build CRUD API', completed: true },
 ];
 
 // GET All – Read
-app.get('/todos', (req, res) => {
+app.get('/todos/id', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
 });
 
-// POST New – Create
 app.post('/todos', (req, res) => {
-  const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
-  todos.push(newTodo);
-  res.status(201).json(newTodo); // Echo back
+  try {
+    const { task, completed = false } = req.body;
+
+    if (!task) {
+      return res.status(400).json({ error: "Task is required" });
+    }
+    const newTodo = { id: todos.length + 1, task, completed };
+    todos.push(newTodo);
+
+    res.status(201).json(newTodo);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error!" });
+  }
 });
+
 
 // PATCH Update – Partial
 app.patch('/todos/:id', (req, res) => {
@@ -41,10 +57,11 @@ app.get('/todos/completed', (req, res) => {
   const completed = todos.filter((t) => t.completed);
   res.json(completed); // Custom Read!
 });
-
+//error handling middleware
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = 3002;
-app.listen(PORT, () => console.log(`Server on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`API Live on http://localhost:${PORT}`);
+  });
