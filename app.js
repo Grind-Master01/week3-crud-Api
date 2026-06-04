@@ -5,7 +5,7 @@ const app = express();
 app.use(express.json()); // Parse JSON bodies
 
 // const path = require('path');
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5000;
 
 
 let todos = [
@@ -63,5 +63,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`API Live on http://localhost:${PORT}`);
+    console.log(`API Live on http://localhost ${PORT}`);
   });
